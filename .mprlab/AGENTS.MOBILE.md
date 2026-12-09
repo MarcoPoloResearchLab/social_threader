@@ -64,6 +64,64 @@ After validation, core mobile state and UI code must use domain values, not raw 
 - Do not use silent retries or hidden fallbacks that show a false successful state.
 - Handle safe areas, keyboard movement, orientation, accessibility labels, dynamic type, and reduced-motion settings intentionally.
 - Keep destructive, purchase, auth, and permission actions explicit.
+- Obey the binding [automatic data updates and persistence](https://github.com/MarcoPoloResearchLab/Smith/blob/616d53e0ea0da980ef660719e81ccb87c92694a6/mprlab-governor/templates/.mprlab/AGENTS.PRODUCT.md#automatic-data-updates-and-persistence) principle in every interface style.
+- Give each custom control an accessibility label.
+- On iOS and iPadOS, give each control a touch target of at least 44 by 44 points.
+  On Android, give each control a touch target of at least 48 by 48 density-independent pixels.
+
+### Interface Style
+
+Each mobile application uses one primary interface style.
+Declare the style in root `AGENTS.md`, outside the MPR Lab governance block. The normalizer replaces the text between the `<!-- BEGIN MPRLAB-GOVERNANCE -->` and `<!-- END MPRLAB-GOVERNANCE -->` markers. The declaration can name screens that use the other style, such as settings or account screens.
+
+- `native`: The application looks and behaves like the platform's built-in applications. Apply Native Navigation And Controls.
+- `artistic`: The application uses its own visual design. Apply Artistic Navigation And Controls.
+
+When root `AGENTS.md` declares no interface style, treat the style as an open product decision. Ask the user before a change to navigation chrome, controls, or visual design.
+
+### Native Navigation And Controls
+
+Apply this section to screens that use the `native` interface style.
+
+- Use the platform's navigation bars, toolbars, menus, sheets, and standard controls.
+- Do not build custom headers, tool rows, or buttons that copy system components.
+- Put each action in the platform's standard position for its role. Let the platform draw, order, and adapt the controls for each OS version.
+- Present a task that opens over a list or library, such as an editor or a composer, as a modal.
+- Use a navigation bar Back control only for hierarchical navigation.
+- Close each modal with the platform's standard close control.
+  This rule also applies to sheets.
+  The system close button on iOS 26 and later is an example.
+
+### Artistic Navigation And Controls
+
+Apply this section to screens that use the `artistic` interface style.
+
+- Custom navigation chrome, typography, illustration, motion, controls, and transitions are permitted.
+- Keep system Back, dismiss gestures, safe areas, and accessibility settings working.
+
+### Modal Editors
+
+Apply this section to modal editors in every interface style.
+
+- Give a modal editor one close control.
+  Do not give the modal editor a save control.
+- Do not give the close control the label Cancel.
+  Do not give the close control a discard function.
+  The close control writes the edits.
+- Write the edits before you close a modal editor from any dismissal path.
+  Dismissal paths include the close control, dismiss gestures, and system Back.
+- If there is a write failure, keep the modal open with the edits.
+  Show the failure.
+- When the editor has no unsaved edits, close the modal without a write.
+- Edits in a pending write are unsaved edits.
+  Wait for the pending write to complete before you close the modal.
+- Do not show a discard confirmation.
+  Give the user a way to remove edits, such as Undo.
+  Give the user a way to remove all unsaved edits in one action.
+  After the user removes all unsaved edits, the modal can close without a write, even after a write failure.
+- If another application shows the editor and controls the end of the editing task, use that application's controls.
+  For example, the Photos app shows a Photos editing extension and controls the end of the editing task.
+  These modal editor rules do not apply to that editor.
 
 ## Testing And Validation
 
@@ -76,11 +134,22 @@ After validation, core mobile state and UI code must use domain values, not raw 
 - Validate auth, deep links, purchases, secure storage, notification permissions, and API contract parsing at their boundaries.
 - When touching iOS or Android generated/native projects, run the platform-specific prepare/build command documented by the repo.
 - Do not claim production mobile readiness from web-only, simulator-only, or unit-only evidence.
+- Use unit tests to verify each result of a close request in a modal editor.
+  Do a unit test of a close after the editor writes the edits.
+  Do a unit test of a write failure that keeps the modal open.
+  Do a unit test of a close without a write.
+  Do a unit test of each dismissal path in the modal editor.
+  These paths include the close control, dismiss gestures, and system Back.
+- Select a simulator or emulator check of navigation bars and toolbars when offscreen test views cannot create them.
 
 ## Review Checklist
 
 - [ ] Boundary payloads are validated once and converted to domain values.
 - [ ] Screens render validated state and emit explicit intent.
+- [ ] Screens follow the interface style that root `AGENTS.md` declares. Screens that use the `native` interface style use platform navigation, toolbars, and standard controls instead of custom copies.
+- [ ] Every dismissal of a modal editor writes its edits before it closes.
+  The exception for editors that another application shows and controls still applies.
+  The unit tests include each close result and dismissal path.
 - [ ] Secrets use platform secure storage only.
 - [ ] Platform-specific code is isolated in named adapters.
 - [ ] iOS and Android differences are explicit and tested or documented.
