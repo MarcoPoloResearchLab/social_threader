@@ -63,18 +63,18 @@ ci: verify-mobile-source
 .PHONY: ci-verified
 ci-verified: test lint go-mod-verify mobile-check test-ios-build test-android-build
 
-MPRLAB_GATEWAY_EXECUTABLE ?= mprlab-gateway
+FWD_EXECUTABLE ?= fwd
 
 .PHONY: release publish deploy
 
 release publish deploy:
 	@application_root="$$(git rev-parse --show-toplevel)"; \
-	if ! command -v "$(MPRLAB_GATEWAY_EXECUTABLE)" >/dev/null 2>&1; then \
+	if ! command -v "$(FWD_EXECUTABLE)" >/dev/null 2>&1; then \
 		printf 'Gateway runtime is unavailable: %s. Install a released runtime and add its command directory to PATH.\n' \
-			"$(MPRLAB_GATEWAY_EXECUTABLE)" >&2; \
+			"$(FWD_EXECUTABLE)" >&2; \
 		exit 2; \
 	fi; \
-	exec "$(MPRLAB_GATEWAY_EXECUTABLE)" "app-$@" --app-root "$${application_root}"
+	exec "$(FWD_EXECUTABLE)" "$@" --app-root "$${application_root}"
 
 .PHONY: local-tauth-prepare test-local-tauth-fixture
 local-tauth-prepare:
@@ -152,7 +152,7 @@ submit-android:
 
 .PHONY: test-ios-build
 test-ios-build:
-	MPRLAB_GATEWAY_EXECUTABLE="$(MPRLAB_GATEWAY_EXECUTABLE)" node --test mobile/scripts/ios-build.integration.mjs
+	FWD_EXECUTABLE="$(FWD_EXECUTABLE)" node --test mobile/scripts/ios-build.integration.mjs
 
 .PHONY: mobile-resolve-dependencies
 mobile-resolve-dependencies:

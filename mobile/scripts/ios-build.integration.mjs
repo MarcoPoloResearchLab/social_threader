@@ -29,7 +29,7 @@ test("iOS adapter sends the selected application contract through a closed JSON 
     const result = spawnSync(process.execPath, [ADAPTER_PATH,
       "--mobile-dir", fixtureRoot, "--output", join(fixtureRoot, "output.ipa"),
       "--manifest", join(fixtureRoot, "output.json"), "--release-timestamp", TIMESTAMP
-    ], { cwd: fixtureRoot, env: { PATH: "", MPRLAB_GATEWAY_EXECUTABLE: process.execPath,
+    ], { cwd: fixtureRoot, env: { PATH: "", FWD_EXECUTABLE: process.execPath,
       EXPO_NO_TELEMETRY: "0", MPRLAB_ARTIFACT_VERSION: "v1.2.0", MPRLAB_MOBILE_BUILD_INTENT: join(fixtureRoot, "intent.json") },
       input: "", encoding: "utf8" });
     assert.equal(result.status, 31, result.stderr);
@@ -54,9 +54,9 @@ test("iOS adapter sends the selected application contract through a closed JSON 
   }
 });
 
-test("iOS adapter request passes the Gateway decoder before build execution", () => {
-  const gatewayExecutable = process.env.MPRLAB_GATEWAY_EXECUTABLE;
-  assert.ok(gatewayExecutable, "MPRLAB_GATEWAY_EXECUTABLE must select the installed runtime executable");
+test("iOS adapter rejects a changed intent during the selected release", () => {
+  const gatewayExecutable = process.env.FWD_EXECUTABLE;
+  assert.ok(gatewayExecutable, "FWD_EXECUTABLE must select the installed runtime executable");
   const fixture = realpathSync(mkdtempSync(join(tmpdir(), "social-ios-public-release-")));
   const source = join(fixture, "application");
   const origin = join(fixture, "origin.git");
@@ -97,15 +97,16 @@ test("iOS adapter request passes the Gateway decoder before build execution", ()
       process.env.MPRLAB_MOBILE_BUILD_INTENT = "invalid-relative-intent";
       await import("./build-ios.mjs");\n`);
     const signingInputs = [...Object.values(identity.signing), ...Object.values(identity.provisioning)];
-    Object.assign(environment, Object.fromEntries(signingInputs.map((name, index) => [name, `synthetic-decoder-input-${index}`])));
+    write(".gitignore", "configs/decoder.env\n");
+    write("configs/decoder.env", signingInputs.map((name, index) => `${name}=synthetic-decoder-input-${index}\n`).join(""));
     write(".mprlab/deploy/resources.yml", JSON.stringify({ mprlab_resources: {
       owner: "anonymous", release: { scheme: "semver" },
       lifecycle: { ci: { enabled: false }, defaults: { timeouts: {
         startup: "30s", completion: "1m", readiness: "30s", request: "30s", shutdown: "30s"
-      } }, operations: [{ name: "app_lifecycle.repository_read", polling: {
+      } }, operations: ["app_lifecycle.repository_read", "app-publish"].map(name => ({ name, polling: {
         initial: "1ms", maximum: "2ms", increment: "0s", multiplier: 2, attempt_limit: 3
-      } }] },
-      environment: { private_inputs: signingInputs.map(name => ({ id: name.toLowerCase().replaceAll("_", "-"), variable: name })) },
+      } })) },
+      environment: { source: "configs/decoder.env", private_inputs: signingInputs.map(name => ({ id: name.toLowerCase().replaceAll("_", "-"), variable: name })) },
       artifacts: { mobile: [{ id: "mobile", source: "mobile", build_system: "local",
         build: { ios: "mobile/scripts/invalid-intent-build.mjs" },
         ios: { bundle_identifier: identity.bundleIdentifier, export_intent: identity.exportIntent }
@@ -136,14 +137,14 @@ test("iOS adapter request passes the Gateway decoder before build execution", ()
       program(name, `require("node:fs").appendFileSync(${JSON.stringify(nativeLog)}, ${JSON.stringify(name + "\n")});
         throw new Error("native signing or build must not run");`);
     }
-    const result = spawnSync(gatewayExecutable, ["app-release", "--app-root", source,
+    const result = spawnSync(gatewayExecutable, ["release", "--app-root", source,
       "--operator-root", join(fixture, "operator")], {
       cwd: source, env: { ...environment, PATH: `${programs}:${environment.PATH}` },
       input: "", encoding: "utf8", timeout: 90_000
     });
     assert.ifError(result.error);
     assert.notEqual(result.status, 0, result.stdout + result.stderr);
-    assert.match(result.stdout + result.stderr, /requires an absolute MPRLAB_MOBILE_BUILD_INTENT/);
+    assert.match(result.stdout + result.stderr, /native operation inputs differ from the running lifecycle/);
     assert.equal(readFileSync(boundaryLog, "utf8").trim(), "release-owned adapter reached");
     assert.equal(existsSync(nativeLog), false, "invalid intent must precede signing and native tools");
     assert.equal(readdirSync(source, { recursive: true }).some(name => /\.(ipa|aab|xcarchive)$/.test(String(name))), false, "invalid intent must not create native artifacts");
@@ -165,8 +166,8 @@ test("iOS adapter rejects identifier drift and absent lifecycle identity before 
     } }));
     writeFileSync(join(fixtureRoot, "ios-release-identity.json"), readFileSync(join(REPOSITORY_ROOT, "mobile/ios-release-identity.json")));
     for (const scenario of [
-      { environment: { MPRLAB_GATEWAY_EXECUTABLE: process.execPath }, error: /bundle identifier mismatch/ },
-      { environment: {}, error: /MPRLAB_GATEWAY_EXECUTABLE/ }
+      { environment: { FWD_EXECUTABLE: process.execPath }, error: /bundle identifier mismatch/ },
+      { environment: {}, error: /FWD_EXECUTABLE/ }
     ]) {
       const result = spawnSync(process.execPath, [ADAPTER_PATH,
         "--mobile-dir", fixtureRoot, "--output", join(fixtureRoot, "output.ipa"),

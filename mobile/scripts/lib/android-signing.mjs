@@ -10,7 +10,7 @@ export function selectAndroidSigningProperties(options) {
  if (options.has("keystore")) throw new AndroidSigningError("--keystore is not supported; specify storeFile in signing properties");
  const applicationRoot=process.env.MPRLAB_APP_ROOT;
  if (applicationRoot || process.env.MPRLAB_LIFECYCLE_OPERATION) {
-  const executable=process.env.MPRLAB_GATEWAY_EXECUTABLE;
+  const executable=process.env.FWD_EXECUTABLE;
   if (!applicationRoot || !path.isAbsolute(applicationRoot) || !executable || !path.isAbsolute(executable)) throw new AndroidSigningError("Android signing requires an absolute captured application root and Gateway executable");
   if (options.has("keystore-properties")) throw new AndroidSigningError("Lifecycle Android signing uses only the manifest capture");
   const result=spawnSync(executable,["private-environment-operation"],{input:JSON.stringify({root:applicationRoot,keys:[INPUT]}),env:process.env,encoding:"utf8",stdio:["pipe","pipe","pipe"]});
