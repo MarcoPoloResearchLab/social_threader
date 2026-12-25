@@ -148,7 +148,7 @@ make ci
 ```
 
 The iOS adapter qualification requires an installed physical Gateway runtime executable.
-Set `MPRLAB_GATEWAY_EXECUTABLE` to its absolute `runtime/bin/mprlab-gateway` path before `make ci`.
+Set `FWD_EXECUTABLE` to its absolute `runtime/bin/fwd` path before `make ci`.
 The test uses `bootstrap-run` to capture the selected manifest policy.
 It validates the request without compilation, signing, or a provider call.
 
@@ -218,7 +218,7 @@ The Android resource uses the repository-owned local build script. The store too
 
 The gateway adds `CNAME`, `.nojekyll`, and the release marker to the Pages artifact. Application source does not own these files.
 
-Root lifecycle commands use the installed `mprlab-gateway` runtime:
+Root lifecycle commands use the installed `fwd` runtime:
 
 ```bash
 make release && make publish && make deploy
@@ -226,10 +226,10 @@ make release && make publish && make deploy
 
 These commands take no arguments.
 Each command passes the application Git root through `--app-root`.
-Make sure that `mprlab-gateway` is on `PATH`.
-Use `MPRLAB_GATEWAY_EXECUTABLE` to select an explicit installed command path.
-Keep operator inventory and private config under `MPRLAB_GATEWAY_OPERATOR_ROOT`.
-The default operator root is `$HOME/.config/mprlab-gateway`.
+Make sure that `fwd` is on `PATH`.
+Use `FWD_EXECUTABLE` to select an explicit installed command path.
+Keep operator inventory and private config under `FWD_OPERATOR_ROOT`.
+The default operator root is `$HOME/.config/fwd`.
 
 Use `make test-installed-gateway` for the Make wrapper integration checks.
 

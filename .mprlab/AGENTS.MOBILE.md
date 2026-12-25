@@ -47,7 +47,7 @@ After validation, core mobile state and UI code must use domain values, not raw 
 - Do not use inline conditionals that mix iOS, Android, and shared business logic in screens.
 - Name platform differences in tests and documentation when behavior legitimately diverges.
 - Keep permissions, entitlements, associated domains, URL schemes, intent filters, and store identifiers aligned with checked-in config.
-- Do not assume simulator behavior proves device, store, OAuth, notification, or production callback behavior.
+- Accept simulators, emulators, and automated browsers for device acceptance. Qualify provider and production behavior separately.
 
 ## Build And Store Publication
 
@@ -125,15 +125,13 @@ Apply this section to modal editors in every interface style.
 
 ## Testing And Validation
 
-- For a behavior change, start with an integration test through the real mobile entry point or app-flow harness.
-- Use dependency injection for integration scenarios that are difficult to reproduce.
-- Keep the product logic under test real.
-- Prefer tests through mobile entrypoints, mobile backend clients, config validators, and app-flow harnesses.
+- Apply the test pyramid in `.mprlab/POLICY.md`.
+- Write the required integration tests through the relevant mobile entry point, backend client, or app-flow harness.
 - Use `.mprlab/POLICY.md` for validation.
 - During the change, run the smallest mobile target that validates the changed contract.
-- Validate auth, deep links, purchases, secure storage, notification permissions, and API contract parsing at their boundaries.
+- Select boundary evidence for auth, deep links, purchases, secure storage, notification permissions, or API contract parsing when the changed behavior depends on the real platform or protocol.
 - When touching iOS or Android generated/native projects, run the platform-specific prepare/build command documented by the repo.
-- Do not claim production mobile readiness from web-only, simulator-only, or unit-only evidence.
+- Use simulators, emulators, and automated browsers as sufficient device acceptance; report separate store and provider evidence.
 - Use unit tests to verify each result of a close request in a modal editor.
   Do a unit test of a close after the editor writes the edits.
   Do a unit test of a write failure that keeps the modal open.

@@ -10,9 +10,9 @@ const IDENTITY_SCHEMA = "social-threader.mobile-ios-release-identity.v1";
 const VERIFY_SCRIPT = "scripts/verify-ios-preparation.mjs";
 
 try {
-  const executable = process.env.MPRLAB_GATEWAY_EXECUTABLE || "";
+  const executable = process.env.FWD_EXECUTABLE || "";
   if (!path.isAbsolute(executable)) {
-    throw new Error("MPRLAB_GATEWAY_EXECUTABLE must identify the authoritative Gateway executable");
+    throw new Error("FWD_EXECUTABLE must identify the authoritative Gateway executable");
   }
   const options = parseArguments(process.argv.slice(2));
   const mobileRoot = path.resolve(options.get("mobile-dir") || DEFAULT_MOBILE_ROOT);

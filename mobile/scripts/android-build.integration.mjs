@@ -247,7 +247,7 @@ test("Android lifecycle asks only the captured signing input and ignores the amb
       fs.writeFileSync("capture-request.json",JSON.stringify(request));
       process.stdout.write(JSON.stringify({SOCIAL_THREADER_ANDROID_KEYSTORE_PROPERTIES:${JSON.stringify(selected)}}));
     `);
-    const result=invokeBuilder(root,[],{MPRLAB_APP_ROOT:root,MPRLAB_GATEWAY_EXECUTABLE:process.execPath,
+    const result=invokeBuilder(root,[],{MPRLAB_APP_ROOT:root,FWD_EXECUTABLE:process.execPath,
       MPRLAB_LIFECYCLE_OPERATION:"release",SOCIAL_THREADER_ANDROID_KEYSTORE_PROPERTIES:path.join(root,"ambient.properties")});
     assert.equal(result.status,2,result.stderr);
     assert.match(result.stderr,/missing signing property storeFile/);
@@ -428,7 +428,7 @@ for (const [label,providerSource] of [
   test(`Android capture ${label} stops before signing and build effects without private diagnostics`, async () => {
     await withPreparedFixture(async root => {
       fs.writeFileSync(path.join(root,"private-environment-operation"),providerSource);
-      const result=invokeBuilder(root,[],{MPRLAB_APP_ROOT:root,MPRLAB_GATEWAY_EXECUTABLE:process.execPath,MPRLAB_LIFECYCLE_OPERATION:"release"});
+      const result=invokeBuilder(root,[],{MPRLAB_APP_ROOT:root,FWD_EXECUTABLE:process.execPath,MPRLAB_LIFECYCLE_OPERATION:"release"});
       assert.equal(result.error,undefined);
       assert.equal(result.status,2,result.stderr);
       assert.match(result.stderr,/captured Android signing selection/);
@@ -453,7 +453,7 @@ test("Android capture remains authoritative after the authored selection changes
       fs.writeFileSync(${JSON.stringify(authored)},JSON.stringify({SOCIAL_THREADER_ANDROID_KEYSTORE_PROPERTIES:${JSON.stringify(changed)}}));
       process.stdout.write(JSON.stringify(captured));
     `);
-    const result=invokeBuilder(root,[],{MPRLAB_APP_ROOT:root,MPRLAB_GATEWAY_EXECUTABLE:process.execPath,
+    const result=invokeBuilder(root,[],{MPRLAB_APP_ROOT:root,FWD_EXECUTABLE:process.execPath,
       MPRLAB_LIFECYCLE_OPERATION:"release",SOCIAL_THREADER_ANDROID_KEYSTORE_PROPERTIES:changed});
     assert.equal(result.status,2,result.stderr);
     assert.match(result.stderr,/missing signing property storeFile/);

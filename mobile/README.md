@@ -21,10 +21,10 @@ From the repository root:
 make release && make publish && make deploy
 ```
 
-The three root lifecycle commands use the installed `mprlab-gateway` runtime.
+The three root lifecycle commands use the installed `fwd` runtime.
 Each command passes the selected Git root through `--app-root`.
-Make sure that `mprlab-gateway` is on `PATH`.
-Use `MPRLAB_GATEWAY_EXECUTABLE` to select an explicit installed command path.
+Make sure that `fwd` is on `PATH`.
+Use `FWD_EXECUTABLE` to select an explicit installed command path.
 
 `.mprlab/deploy/resources.yml` declares the Android and iOS artifacts, Pages frontend, and API service.
 The installed Gateway runtime owns each lifecycle transaction.
