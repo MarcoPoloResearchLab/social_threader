@@ -44,7 +44,7 @@ Obey root `AGENTS.md`, `.mprlab/POLICY.md`, and `.mprlab/AGENTS.MOBILE.md`.
 - Purchases, push notifications, clipboard, haptics, browser sessions, and native modules must have explicit adapters.
 - Validate purchase product identifiers, receipt/entitlement payloads, restore responses, and store errors before updating UI state.
 - Keep permissions explicit. Continue after denied permission only when the product state represents that denial.
-- Do not assume Expo web behavior proves iOS or Android behavior.
+- Accept automated browsers for shared interface behavior and report the actual environment.
 
 ## Generated Native Projects
 
@@ -55,16 +55,14 @@ Obey root `AGENTS.md`, `.mprlab/POLICY.md`, and `.mprlab/AGENTS.MOBILE.md`.
 
 ## Testing And Validation
 
-- For a behavior change, start with an integration test through the real Expo app flow or public adapter entry point.
-- Use dependency injection for integration scenarios that are difficult to reproduce.
-- Keep the product logic under test real.
+- Apply the test pyramid in `.mprlab/POLICY.md`.
 - Use `.mprlab/POLICY.md` for validation.
 - During the change, run the smallest Expo target that validates the changed contract.
 - Select the necessary package script for type checks, config validation, API-boundary checks, or mobile app-flow tests.
 - For platform work, run the documented iOS or Android prepare/build command for the changed platform.
 - For auth/deep-link changes, validate scheme/callback values and the app-visible flow.
 - For purchases, validate product IDs, entitlement state, restore behavior, and user-visible error handling with the repo's supported test path.
-- Use Expo web only as a supplementary check, not as mobile acceptance evidence.
+- Accept simulators, emulators, and automated browsers for device validation and acceptance.
 
 ## Review Checklist
 
@@ -76,4 +74,4 @@ Obey root `AGENTS.md`, `.mprlab/POLICY.md`, and `.mprlab/AGENTS.MOBILE.md`.
 - [ ] API, auth, storage, purchase, and native-module payloads are validated at adapters.
 - [ ] Screens do not own transport or persistence contracts.
 - [ ] iOS and Android validation was run when platform behavior changed.
-- [ ] Expo web was not used as the sole proof for mobile behavior.
+- [ ] Device acceptance identifies the simulator, emulator, or automated browser used.
